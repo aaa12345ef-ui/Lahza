@@ -165,7 +165,6 @@ class _RoomsPageState extends State<RoomsPage> {
       }),
     ]));
   }
-}
 class WalletPage extends StatelessWidget {
   const WalletPage({super.key});
   Future<int> getBalance() async {
