@@ -8,7 +8,7 @@ const bg = Color(0xFF090817), panel = Color(0xFF17142B), purple = Color(0xFF8B5C
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  if (url.isNotEmpty && key.isNotEmpty) await Supabase.initialize(url: url, anonKey: key);
+  if (url.isNotEmpty && key.isNotEmpty) await Supabase.initialize(url: url, publishableKey: key);
   runApp(const LumiaApp());
 }
 
@@ -150,9 +150,18 @@ class _RoomsPageState extends State<RoomsPage> {
         if (s.hasError) return Notice(text: 'تعذر تحميل الغرف. تحقق من الجداول والصلاحيات.');
         final rows = s.data ?? [];
         if (rows.isEmpty) return const Notice(text: 'لا توجد غرف بعد. أنشئ أول غرفة.');
-        return Column(children: rows.map((r) => Card(color: panel, child: ListTile(
-          leading: const Icon(Icons.graphic_eq, color: cyan), title: Text((r['name'] ?? 'غرفة').toString()),
-          subtitle: Text('المستوى ' + (r['level'] ?? 1).toString() + ' • الصوت المباشر غير مفعّل بعد')))).toList());
+        return Column(
+          children: rows.map((r) {
+            return Card(
+              color: panel,
+              child: ListTile(
+                leading: const Icon(Icons.graphic_eq, color: cyan),
+                title: Text((r['name'] ?? 'غرفة').toString()),
+                subtitle: Text('المستوى ${r['level'] ?? 1} • الصوت المباشر غير مفعّل بعد'),
+              ),
+            );
+          }).toList(),
+        );
       })
     ]));
   }
