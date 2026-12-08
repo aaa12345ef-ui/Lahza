@@ -1,0 +1,199 @@
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+const url = String.fromEnvironment('SUPABASE_URL');
+const key = String.fromEnvironment('SUPABASE_PUBLISHABLE_KEY');
+const bg = Color(0xFF090817), panel = Color(0xFF17142B), purple = Color(0xFF8B5CF6), cyan = Color(0xFF36D9F5);
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  if (url.isNotEmpty && key.isNotEmpty) await Supabase.initialize(url: url, anonKey: key);
+  runApp(const LumiaApp());
+}
+
+class LumiaApp extends StatelessWidget {
+  const LumiaApp({super.key});
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+    debugShowCheckedModeBanner: false, title: 'LUMIA',
+    theme: ThemeData(brightness: Brightness.dark, scaffoldBackgroundColor: bg,
+      colorScheme: const ColorScheme.dark(primary: purple, secondary: cyan, surface: panel),
+      textTheme: GoogleFonts.cairoTextTheme(ThemeData.dark().textTheme), useMaterial3: true),
+    home: url.isEmpty || key.isEmpty ? const SetupPage() : const AuthGate(),
+  );
+}
+
+class Brand extends StatelessWidget {
+  const Brand({super.key});
+  @override
+  Widget build(BuildContext context) => Column(children: [
+    Container(width: 74, height: 74, decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(23), gradient: const LinearGradient(colors: [purple, cyan])),
+      child: const Center(child: Text('L', style: TextStyle(fontSize: 48, fontWeight: FontWeight.w900)))),
+    const SizedBox(height: 8), const Text('L U M I A', style: TextStyle(fontSize: 22, letterSpacing: 5, fontWeight: FontWeight.bold)),
+    const Text('عالمك يبدأ هنا', style: TextStyle(color: cyan)),
+  ]);
+}
+class SetupPage extends StatelessWidget {
+  const SetupPage({super.key});
+  @override
+  Widget build(BuildContext context) => const Scaffold(body: Center(child: Padding(
+    padding: EdgeInsets.all(25), child: Column(mainAxisSize: MainAxisSize.min, children: [
+      Brand(), SizedBox(height: 20), Text('أضف إعدادات Supabase عند البناء لتفعيل التطبيق.', textAlign: TextAlign.center)
+    ]))));
+}
+class AuthGate extends StatelessWidget {
+  const AuthGate({super.key});
+  @override
+  Widget build(BuildContext context) => StreamBuilder<AuthState>(
+    stream: Supabase.instance.client.auth.onAuthStateChange,
+    builder: (_, __) => Supabase.instance.client.auth.currentUser == null ? const LoginPage() : const HomePage());
+}
+class LoginPage extends StatefulWidget {
+  const LoginPage({super.key});
+  @override
+  State<LoginPage> createState() => _LoginPageState();
+}
+class _LoginPageState extends State<LoginPage> {
+  final email = TextEditingController(), password = TextEditingController();
+  bool signup = false, busy = false;
+  String? error;
+  Future<void> submit() async {
+    setState(() { busy = true; error = null; });
+    try {
+      final a = Supabase.instance.client.auth;
+      if (signup) { await a.signUp(email: email.text.trim(), password: password.text); }
+      else { await a.signInWithPassword(email: email.text.trim(), password: password.text); }
+    } on AuthException catch (e) { setState(() => error = e.message); }
+    catch (_) { setState(() => error = 'تعذر الاتصال. تحقق من إعدادات Supabase والإنترنت.'); }
+    finally { if (mounted) setState(() => busy = false); }
+  }
+  @override
+  void dispose() { email.dispose(); password.dispose(); super.dispose(); }
+  @override
+  Widget build(BuildContext context) => Scaffold(body: SafeArea(child: Center(child: SingleChildScrollView(
+    padding: const EdgeInsets.all(24), child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 420),
+    child: Column(children: [
+      const Brand(), const SizedBox(height: 28), Text(signup ? 'إنشاء حساب' : 'تسجيل الدخول', style: const TextStyle(fontSize: 23)),
+      const SizedBox(height: 16),
+      TextField(controller: email, keyboardType: TextInputType.emailAddress, decoration: const InputDecoration(labelText: 'البريد الإلكتروني', filled: true, fillColor: panel, border: OutlineInputBorder())),
+      const SizedBox(height: 12),
+      TextField(controller: password, obscureText: true, decoration: const InputDecoration(labelText: 'كلمة المرور', filled: true, fillColor: panel, border: OutlineInputBorder())),
+      if (error != null) Padding(padding: const EdgeInsets.all(8), child: Text(error!, style: const TextStyle(color: Colors.redAccent))),
+      const SizedBox(height: 14),
+      SizedBox(width: double.infinity, child: FilledButton(onPressed: busy ? null : submit, child: Text(busy ? 'انتظر...' : signup ? 'إنشاء الحساب' : 'دخول'))),
+      TextButton(onPressed: busy ? null : () => setState(() { signup = !signup; error = null; }),
+        child: Text(signup ? 'لديك حساب؟ دخول' : 'إنشاء حساب جديد')),
+    ]))))));
+}
+class HomePage extends StatefulWidget {
+  const HomePage({super.key});
+  @override
+  State<HomePage> createState() => _HomePageState();
+}
+class _HomePageState extends State<HomePage> {
+  int tab = 0;
+  @override
+  Widget build(BuildContext context) {
+    const pages = [RoomsPage(), GamesPage(), WalletPage(), ProfilePage()];
+    return Scaffold(appBar: AppBar(title: const Text('♛  L U M I A', style: TextStyle(letterSpacing: 3)),
+      actions: [IconButton(onPressed: () => Supabase.instance.client.auth.signOut(), icon: const Icon(Icons.logout))]),
+      body: pages[tab], bottomNavigationBar: NavigationBar(selectedIndex: tab, onDestinationSelected: (v) => setState(() => tab = v),
+      destinations: const [
+        NavigationDestination(icon: Icon(Icons.mic), label: 'الغرف'),
+        NavigationDestination(icon: Icon(Icons.sports_esports), label: 'الألعاب'),
+        NavigationDestination(icon: Icon(Icons.account_balance_wallet), label: 'المحفظة'),
+        NavigationDestination(icon: Icon(Icons.person), label: 'حسابي'),
+      ]));
+  }
+}
+class RoomsPage extends StatefulWidget {
+  const RoomsPage({super.key});
+  @override
+  State<RoomsPage> createState() => _RoomsPageState();
+}
+class _RoomsPageState extends State<RoomsPage> {
+  late Future<List<Map<String, dynamic>>> rooms;
+  @override
+  void initState() { super.initState(); rooms = load(); }
+  Future<List<Map<String, dynamic>>> load() async {
+    final rows = await Supabase.instance.client.from('lumia_rooms').select('id,name,level')
+      .eq('is_public', true).order('created_at', ascending: false);
+    return List<Map<String, dynamic>>.from(rows);
+  }
+  Future<void> addRoom() async {
+    final c = TextEditingController();
+    final ok = await showDialog<bool>(context: context, builder: (d) => AlertDialog(
+      title: const Text('إنشاء غرفة'), content: TextField(controller: c, decoration: const InputDecoration(labelText: 'اسم الغرفة')),
+      actions: [TextButton(onPressed: () => Navigator.pop(d, false), child: const Text('إلغاء')),
+        FilledButton(onPressed: () => Navigator.pop(d, true), child: const Text('إنشاء'))]));
+    if (ok != true || c.text.trim().isEmpty) return;
+    try {
+      await Supabase.instance.client.from('lumia_rooms').insert({
+        'owner_id': Supabase.instance.client.auth.currentUser!.id, 'name': c.text.trim(),
+        'description': '', 'is_public': true, 'level': 1, 'progress_coins': 0});
+      if (mounted) setState(() => rooms = load());
+    } catch (e) { if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('تعذر الإنشاء: ' + e.toString()))); }
+  }
+  @override
+  Widget build(BuildContext context) => RefreshIndicator(onRefresh: () async => setState(() => rooms = load()),
+    child: ListView(padding: const EdgeInsets.all(16), children: [
+      Container(padding: const EdgeInsets.all(20), decoration: BoxDecoration(borderRadius: BorderRadius.circular(20),
+        gradient: const LinearGradient(colors: [Color(0xFF30205C), Color(0xFF123A50)])),
+        child: const Text('مرحباً بك في لوميا\nاكتشف الغرف وتواصل مع المجتمع', style: TextStyle(fontSize: 20))),
+      const SizedBox(height: 16), Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+        const Text('الغرف الصوتية', style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold)),
+        FilledButton.tonalIcon(onPressed: addRoom, icon: const Icon(Icons.add), label: const Text('غرفة'))]),
+      FutureBuilder<List<Map<String, dynamic>>>(future: rooms, builder: (_, s) {
+        if (s.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator());
+        if (s.hasError) return Notice(text: 'تعذر تحميل الغرف. تحقق من الجداول والصلاحيات.');
+        final rows = s.data ?? [];
+        if (rows.isEmpty) return const Notice(text: 'لا توجد غرف بعد. أنشئ أول غرفة.');
+        return Column(children: rows.map((r) => Card(color: panel, child: ListTile(
+          leading: const Icon(Icons.graphic_eq, color: cyan), title: Text((r['name'] ?? 'غرفة').toString()),
+          subtitle: Text('المستوى ' + (r['level'] ?? 1).toString() + ' • الصوت المباشر غير مفعّل بعد')))).toList());
+      })
+    ]));
+  }
+}
+class WalletPage extends StatelessWidget {
+  const WalletPage({super.key});
+  Future<int> getBalance() async {
+    final uid = Supabase.instance.client.auth.currentUser!.id;
+    final row = await Supabase.instance.client.from('lumia_wallets').select('balance').eq('user_id', uid).maybeSingle();
+    return (row?['balance'] as num?)?.toInt() ?? 0;
+  }
+  @override
+  Widget build(BuildContext context) => FutureBuilder<int>(future: getBalance(), builder: (_, s) => Center(child: Container(
+    margin: const EdgeInsets.all(24), padding: const EdgeInsets.all(28),
+    decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(22), border: Border.all(color: purple)),
+    child: Column(mainAxisSize: MainAxisSize.min, children: [
+      const Icon(Icons.account_balance_wallet, size: 48, color: cyan), const SizedBox(height: 12),
+      const Text('رصيد العملات', style: TextStyle(fontSize: 20)),
+      Text(s.hasError ? 'غير متاح' : s.hasData ? s.data.toString() : '...', style: const TextStyle(fontSize: 32, fontWeight: FontWeight.bold)),
+      const Text('عرض الرصيد فقط. عمليات العملات تحتاج حماية على الخادم.', textAlign: TextAlign.center)
+    ]))));
+}
+class GamesPage extends StatelessWidget {
+  const GamesPage({super.key});
+  @override
+  Widget build(BuildContext context) => const Notice(text: 'قسم الألعاب قيد التجهيز. ألعاب ترفيهية بلا مراهنات.');
+}
+class ProfilePage extends StatelessWidget {
+  const ProfilePage({super.key});
+  @override
+  Widget build(BuildContext context) => Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
+    const CircleAvatar(radius: 38, backgroundColor: panel, child: Icon(Icons.person, size: 42, color: cyan)),
+    const SizedBox(height: 12), const Text('حساب LUMIA', style: TextStyle(fontSize: 20)),
+    Text(Supabase.instance.client.auth.currentUser?.email ?? ''), const Text('الملف الشخصي قيد التطوير')
+  ]));
+}
+class Notice extends StatelessWidget {
+  final String text;
+  const Notice({super.key, required this.text});
+  @override
+  Widget build(BuildContext context) => Container(width: double.infinity, padding: const EdgeInsets.all(22),
+    margin: const EdgeInsets.only(top: 14), decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(18)),
+    child: Text(text, textAlign: TextAlign.center));
+}
