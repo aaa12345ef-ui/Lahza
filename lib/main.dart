@@ -157,12 +157,12 @@ class _RoomsPageState extends State<RoomsPage> {
               child: ListTile(
                 leading: const Icon(Icons.graphic_eq, color: cyan),
                 title: Text((r['name'] ?? 'غرفة').toString()),
-                subtitle: Text('المستوى ${r['level'] ?? 1} • الصوت المباشر غير مفعّل بعد'),
+                subtitle: Text('المستوى ${r["level"] ?? 1} • الصوت المباشر غير مفعّل بعد'),
               ),
             );
           }).toList(),
         );
-      })
+      }),
     ]));
   }
 }
