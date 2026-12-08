@@ -18,7 +18,7 @@ jobs:
         with:
           channel: stable
       - name: Generate Android platform files
-        run: flutter create --platforms=android --org com.lumia.app .
+        run: flutter create --platforms=android --org com.athir.app .
       - name: Ensure Android network permissions
         run: |
           python3 - <<'PY'
