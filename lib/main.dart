@@ -7,7 +7,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 const url = String.fromEnvironment('SUPABASE_URL');
 const key = String.fromEnvironment('SUPABASE_PUBLISHABLE_KEY');
-const bg = Color(0xFF090817), panel = Color(0xFF17142B), purple = Color(0xFF8B5CF6), cyan = Color(0xFF36D9F5);
+const bg = Color(0xFFF8F9FA), panel = Color(0xFFFFFFFF), purple = Color(0xFF6C5CE7), gold = Color(0xFFFDCB6E), ink = Color(0xFF2D3436), muted = Color(0xFF636E72);
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -20,9 +20,12 @@ class AthirApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) => MaterialApp(
     debugShowCheckedModeBanner: false, title: 'ATHIR',
-    theme: ThemeData(brightness: Brightness.dark, scaffoldBackgroundColor: bg,
-      colorScheme: const ColorScheme.dark(primary: purple, secondary: cyan, surface: panel),
-      textTheme: GoogleFonts.cairoTextTheme(ThemeData.dark().textTheme), useMaterial3: true),
+    theme: ThemeData(brightness: Brightness.light, scaffoldBackgroundColor: bg,
+      colorScheme: ColorScheme.fromSeed(seedColor: purple, brightness: Brightness.light, primary: purple, secondary: gold, surface: panel),
+      appBarTheme: const AppBarTheme(backgroundColor: bg, foregroundColor: ink, elevation: 0, centerTitle: true),
+      cardTheme: CardThemeData(color: panel, elevation: 1, margin: const EdgeInsets.symmetric(vertical: 6), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
+      inputDecorationTheme: InputDecorationTheme(filled: true, fillColor: panel, labelStyle: const TextStyle(color: muted), border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Color(0xFFE8EAED))), enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Color(0xFFE8EAED))), focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: purple, width: 1.5))),
+      textTheme: GoogleFonts.cairoTextTheme(ThemeData.light().textTheme).apply(bodyColor: ink, displayColor: ink), useMaterial3: true),
     home: url.isEmpty || key.isEmpty ? const SetupPage() : const AuthGate(),
   );
 }
@@ -32,10 +35,10 @@ class Brand extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Column(children: [
     Container(width: 74, height: 74, decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(23), gradient: const LinearGradient(colors: [purple, cyan])),
-      child: const Center(child: Text('L', style: TextStyle(fontSize: 48, fontWeight: FontWeight.w900)))),
+      borderRadius: BorderRadius.circular(23), gradient: const LinearGradient(colors: [purple, gold])),
+      child: const Center(child: Text('أ', style: TextStyle(fontSize: 48, fontWeight: FontWeight.w900)))),
     const SizedBox(height: 8), const Text('A T H I R', style: TextStyle(fontSize: 22, letterSpacing: 5, fontWeight: FontWeight.bold)),
-    const Text('عالمك يبدأ هنا', style: TextStyle(color: cyan)),
+    const Text('عالمك يبدأ هنا', style: TextStyle(color: purple)),
   ]);
 }
 class SetupPage extends StatelessWidget {
@@ -112,7 +115,7 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
     const pages = [RoomsPage(), GamesPage(), WalletPage(), ProfilePage()];
-    return Scaffold(appBar: AppBar(title: const Text('♛  A T H I R', style: TextStyle(letterSpacing: 3)),
+    return Scaffold(appBar: AppBar(title: const Text('أثـيـر  •  ATHIR', style: TextStyle(letterSpacing: 1, fontWeight: FontWeight.bold)),
       actions: [IconButton(onPressed: () => Supabase.instance.client.auth.signOut(), icon: const Icon(Icons.logout))]),
       body: pages[tab], bottomNavigationBar: NavigationBar(selectedIndex: tab, onDestinationSelected: (v) => setState(() => tab = v),
       destinations: const [
@@ -155,8 +158,8 @@ class _RoomsPageState extends State<RoomsPage> {
   Widget build(BuildContext context) => RefreshIndicator(onRefresh: () async => setState(() => rooms = load()),
     child: ListView(padding: const EdgeInsets.all(16), children: [
       Container(padding: const EdgeInsets.all(20), decoration: BoxDecoration(borderRadius: BorderRadius.circular(20),
-        gradient: const LinearGradient(colors: [Color(0xFF30205C), Color(0xFF123A50)])),
-        child: const Text('مرحباً بك في أثير\nاكتشف الغرف وتواصل مع المجتمع', style: TextStyle(fontSize: 20))),
+        gradient: const LinearGradient(colors: [Color(0xFF6C5CE7), Color(0xFF8D80F2)])),
+        child: const Text('مرحباً بك في أثير\nاكتشف الغرف وتواصل مع المجتمع', style: TextStyle(fontSize: 20, color: Colors.white, fontWeight: FontWeight.bold))),
       const SizedBox(height: 16), Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
         const Text('الغرف الصوتية', style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold)),
         FilledButton.tonalIcon(onPressed: addRoom, icon: const Icon(Icons.add), label: const Text('غرفة'))]),
@@ -170,7 +173,7 @@ class _RoomsPageState extends State<RoomsPage> {
             return Card(
               color: panel,
               child: ListTile(
-                leading: const Icon(Icons.graphic_eq, color: cyan),
+                leading: const Icon(Icons.graphic_eq, color: purple),
                 title: Text((r['name'] ?? 'غرفة').toString()),
                 subtitle: Text('المستوى ${r["level"] ?? 1} • الصوت المباشر غير مفعّل بعد'),
               ),
@@ -190,9 +193,9 @@ class WalletPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => FutureBuilder<int>(future: getBalance(), builder: (_, s) => Center(child: Container(
     margin: const EdgeInsets.all(24), padding: const EdgeInsets.all(28),
-    decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(22), border: Border.all(color: purple)),
+    decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(22), border: Border.all(color: gold)),
     child: Column(mainAxisSize: MainAxisSize.min, children: [
-      const Icon(Icons.account_balance_wallet, size: 48, color: cyan), const SizedBox(height: 12),
+      const Icon(Icons.account_balance_wallet, size: 48, color: purple), const SizedBox(height: 12),
       const Text('رصيد العملات', style: TextStyle(fontSize: 20)),
       Text(s.hasError ? 'غير متاح' : s.hasData ? s.data.toString() : '...', style: const TextStyle(fontSize: 32, fontWeight: FontWeight.bold)),
       const Text('عرض الرصيد فقط. عمليات العملات تحتاج حماية على الخادم.', textAlign: TextAlign.center)
@@ -207,7 +210,7 @@ class ProfilePage extends StatelessWidget {
   const ProfilePage({super.key});
   @override
   Widget build(BuildContext context) => Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
-    const CircleAvatar(radius: 38, backgroundColor: panel, child: Icon(Icons.person, size: 42, color: cyan)),
+    const CircleAvatar(radius: 38, backgroundColor: const Color(0xFFEDEAFF), child: Icon(Icons.person, size: 42, color: purple)),
     const SizedBox(height: 12), const Text('حساب أثير', style: TextStyle(fontSize: 20)),
     Text(Supabase.instance.client.auth.currentUser?.email ?? ''), const Text('الملف الشخصي قيد التطوير')
   ]));
