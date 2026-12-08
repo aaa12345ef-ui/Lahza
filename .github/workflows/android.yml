@@ -23,18 +23,19 @@ jobs:
         run: |
           python3 - <<'PY'
           from pathlib import Path
-          import re
           p = Path("android/app/src/main/AndroidManifest.xml")
           if not p.exists():
               raise SystemExit("AndroidManifest.xml was not generated")
           s = p.read_text()
-          for permission in ("android.permission.INTERNET", "android.permission.ACCESS_NETWORK_STATE"):
-              tag = f'<uses-permission android:name="{permission}"/>'
-              if permission not in s:
-                  s, count = re.subn(r'(<manifest\\b[^>]*>)', r'\\1\\n    ' + tag, s, count=1)
-                  if count != 1:
-                      raise SystemExit("Could not insert Android permissions")
-          p.write_text(s)
+          permissions = ["android.permission.INTERNET", "android.permission.ACCESS_NETWORK_STATE"]
+          missing = [x for x in permissions if x not in s]
+          if missing:
+              pos = s.find(">")
+              if pos < 0:
+                  raise SystemExit("Invalid AndroidManifest.xml")
+              tags = "".join(f'\\n    <uses-permission android:name="{x}"/>' for x in missing)
+              s = s[:pos + 1] + tags + s[pos + 1:]
+              p.write_text(s)
           print(p.read_text())
           PY
       - name: Install dependencies
