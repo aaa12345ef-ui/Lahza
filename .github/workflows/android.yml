@@ -19,6 +19,24 @@ jobs:
           channel: stable
       - name: Generate Android platform files
         run: flutter create --platforms=android --org com.lumia.app .
+      - name: Ensure Android network permissions
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p = Path("android/app/src/main/AndroidManifest.xml")
+          if not p.exists():
+              raise SystemExit("AndroidManifest.xml was not generated")
+          s = p.read_text()
+          for permission in ("android.permission.INTERNET", "android.permission.ACCESS_NETWORK_STATE"):
+              tag = f'<uses-permission android:name="{permission}"/>'
+              if permission not in s:
+                  s, count = re.subn(r'(<manifest\\b[^>]*>)', r'\\1\\n    ' + tag, s, count=1)
+                  if count != 1:
+                      raise SystemExit("Could not insert Android permissions")
+          p.write_text(s)
+          print(p.read_text())
+          PY
       - name: Install dependencies
         run: flutter pub get
       - name: Analyze Dart code
