@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -63,10 +66,22 @@ class _LoginPageState extends State<LoginPage> {
     setState(() { busy = true; error = null; });
     try {
       final a = Supabase.instance.client.auth;
-      if (signup) { await a.signUp(email: email.text.trim(), password: password.text); }
-      else { await a.signInWithPassword(email: email.text.trim(), password: password.text); }
-    } on AuthException catch (e) { setState(() => error = e.message); }
-    catch (_) { setState(() => error = 'تعذر الاتصال. تحقق من إعدادات Supabase والإنترنت.'); }
+      if (signup) {
+        await a.signUp(email: email.text.trim(), password: password.text)
+            .timeout(const Duration(seconds: 25));
+      } else {
+        await a.signInWithPassword(email: email.text.trim(), password: password.text)
+            .timeout(const Duration(seconds: 25));
+      }
+    } on AuthException catch (e) {
+      if (mounted) setState(() => error = e.message);
+    } on SocketException {
+      if (mounted) setState(() => error = 'لا يمكن الوصول إلى خادم LUMIA عبر هذه الشبكة. افحص الإنترنت أو جرّب شبكة أخرى ثم أعد المحاولة.');
+    } on TimeoutException {
+      if (mounted) setState(() => error = 'انتهت مهلة الاتصال بالخادم. تحقق من الشبكة ثم اضغط دخول مجدداً.');
+    } catch (_) {
+      if (mounted) setState(() => error = 'تعذر الاتصال بالخادم. تحقق من الإنترنت ثم أعد المحاولة.');
+    }
     finally { if (mounted) setState(() => busy = false); }
   }
   @override
