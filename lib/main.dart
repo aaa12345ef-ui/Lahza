@@ -7,7 +7,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 const url = String.fromEnvironment('SUPABASE_URL');
 const key = String.fromEnvironment('SUPABASE_PUBLISHABLE_KEY');
-const bg = Color(0xFFF8F9FA), panel = Color(0xFFFFFFFF), purple = Color(0xFF6C5CE7), gold = Color(0xFFFDCB6E), ink = Color(0xFF2D3436), muted = Color(0xFF636E72);
+const bg = Color(0xFFF8F9FA), panel = Color(0xFFFFFFFF), purple = Color(0xFF6C5CE7), gold = Color(0xFFFDCB6E), ink = Color(0xFF2D3436), muted = Color(0xFF636E72);\nfinal ValueNotifier<ThemeMode> athirThemeMode = ValueNotifier(ThemeMode.light);
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -18,15 +18,24 @@ Future<void> main() async {
 class AthirApp extends StatelessWidget {
   const AthirApp({super.key});
   @override
-  Widget build(BuildContext context) => MaterialApp(
-    debugShowCheckedModeBanner: false, title: 'ATHIR',
-    theme: ThemeData(brightness: Brightness.light, scaffoldBackgroundColor: bg,
-      colorScheme: ColorScheme.fromSeed(seedColor: purple, brightness: Brightness.light, primary: purple, secondary: gold, surface: panel),
-      appBarTheme: const AppBarTheme(backgroundColor: bg, foregroundColor: ink, elevation: 0, centerTitle: true),
-      cardTheme: CardThemeData(color: panel, elevation: 1, margin: const EdgeInsets.symmetric(vertical: 6), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
-      inputDecorationTheme: InputDecorationTheme(filled: true, fillColor: panel, labelStyle: const TextStyle(color: muted), border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Color(0xFFE8EAED))), enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Color(0xFFE8EAED))), focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: purple, width: 1.5))),
-      textTheme: GoogleFonts.cairoTextTheme(ThemeData.light().textTheme).apply(bodyColor: ink, displayColor: ink), useMaterial3: true),
-    home: url.isEmpty || key.isEmpty ? const SetupPage() : const AuthGate(),
+  Widget build(BuildContext context) => ValueListenableBuilder<ThemeMode>(
+    valueListenable: athirThemeMode,
+    builder: (context, mode, _) => MaterialApp(
+      debugShowCheckedModeBanner: false, title: 'ATHIR', themeMode: mode,
+      theme: ThemeData(brightness: Brightness.light, scaffoldBackgroundColor: bg,
+        colorScheme: ColorScheme.fromSeed(seedColor: purple, brightness: Brightness.light, primary: purple, secondary: gold, surface: panel),
+        appBarTheme: const AppBarTheme(backgroundColor: bg, foregroundColor: ink, elevation: 0, centerTitle: true),
+        cardTheme: CardThemeData(color: panel, elevation: 1, margin: const EdgeInsets.symmetric(vertical: 6), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
+        inputDecorationTheme: InputDecorationTheme(filled: true, fillColor: panel, labelStyle: const TextStyle(color: muted), border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Color(0xFFE8EAED))), enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Color(0xFFE8EAED))), focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: purple, width: 1.5))),
+        textTheme: GoogleFonts.cairoTextTheme(ThemeData.light().textTheme).apply(bodyColor: ink, displayColor: ink), useMaterial3: true),
+      darkTheme: ThemeData(brightness: Brightness.dark,
+        colorScheme: ColorScheme.fromSeed(seedColor: purple, brightness: Brightness.dark, primary: const Color(0xFF9A8FFF), secondary: gold),
+        scaffoldBackgroundColor: const Color(0xFF1A1A2E),
+        appBarTheme: const AppBarTheme(backgroundColor: Color(0xFF1A1A2E), foregroundColor: Color(0xFFE8EAED), elevation: 0, centerTitle: true),
+        cardTheme: CardThemeData(color: const Color(0xFF252540), elevation: 1, margin: const EdgeInsets.symmetric(vertical: 6), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
+        textTheme: GoogleFonts.cairoTextTheme(ThemeData.dark().textTheme), useMaterial3: true),
+      home: url.isEmpty || key.isEmpty ? const SetupPage() : const AuthGate(),
+    ),
   );
 }
 
@@ -116,7 +125,11 @@ class _HomePageState extends State<HomePage> {
   Widget build(BuildContext context) {
     const pages = [RoomsPage(), GamesPage(), WalletPage(), ProfilePage()];
     return Scaffold(appBar: AppBar(title: const Text('أثـيـر  •  ATHIR', style: TextStyle(letterSpacing: 1, fontWeight: FontWeight.bold)),
-      actions: [IconButton(onPressed: () => Supabase.instance.client.auth.signOut(), icon: const Icon(Icons.logout))]),
+      actions: [
+        IconButton(tooltip: 'تبديل الوضع الليلي', onPressed: () => athirThemeMode.value = athirThemeMode.value == ThemeMode.dark ? ThemeMode.light : ThemeMode.dark,
+          icon: Icon(athirThemeMode.value == ThemeMode.dark ? Icons.light_mode : Icons.dark_mode)),
+        IconButton(tooltip: 'تسجيل الخروج', onPressed: () => Supabase.instance.client.auth.signOut(), icon: const Icon(Icons.logout))
+      ]),
       body: pages[tab], bottomNavigationBar: NavigationBar(selectedIndex: tab, onDestinationSelected: (v) => setState(() => tab = v),
       destinations: const [
         NavigationDestination(icon: Icon(Icons.mic), label: 'الغرف'),
