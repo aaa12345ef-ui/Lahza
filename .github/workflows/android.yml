@@ -9,8 +9,9 @@ jobs:
   build:
     runs-on: ubuntu-latest
     env:
-      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-      SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+      # Supabase publishable key is intended for client apps; database access is protected by RLS.
+      SUPABASE_URL: https://tsouprhzuhedjyhxvnfb.supabase.co
+      SUPABASE_PUBLISHABLE_KEY: sb_publishable_rcT1Nn3Rsc7QLIT4dIbzlA_jEnZYlPU
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
