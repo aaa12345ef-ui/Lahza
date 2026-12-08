@@ -12,14 +12,14 @@ const bg = Color(0xFF090817), panel = Color(0xFF17142B), purple = Color(0xFF8B5C
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   if (url.isNotEmpty && key.isNotEmpty) await Supabase.initialize(url: url, publishableKey: key);
-  runApp(const LumiaApp());
+  runApp(const AthirApp());
 }
 
-class LumiaApp extends StatelessWidget {
-  const LumiaApp({super.key});
+class AthirApp extends StatelessWidget {
+  const AthirApp({super.key});
   @override
   Widget build(BuildContext context) => MaterialApp(
-    debugShowCheckedModeBanner: false, title: 'LUMIA',
+    debugShowCheckedModeBanner: false, title: 'ATHIR',
     theme: ThemeData(brightness: Brightness.dark, scaffoldBackgroundColor: bg,
       colorScheme: const ColorScheme.dark(primary: purple, secondary: cyan, surface: panel),
       textTheme: GoogleFonts.cairoTextTheme(ThemeData.dark().textTheme), useMaterial3: true),
@@ -34,7 +34,7 @@ class Brand extends StatelessWidget {
     Container(width: 74, height: 74, decoration: BoxDecoration(
       borderRadius: BorderRadius.circular(23), gradient: const LinearGradient(colors: [purple, cyan])),
       child: const Center(child: Text('L', style: TextStyle(fontSize: 48, fontWeight: FontWeight.w900)))),
-    const SizedBox(height: 8), const Text('L U M I A', style: TextStyle(fontSize: 22, letterSpacing: 5, fontWeight: FontWeight.bold)),
+    const SizedBox(height: 8), const Text('A T H I R', style: TextStyle(fontSize: 22, letterSpacing: 5, fontWeight: FontWeight.bold)),
     const Text('عالمك يبدأ هنا', style: TextStyle(color: cyan)),
   ]);
 }
@@ -76,7 +76,7 @@ class _LoginPageState extends State<LoginPage> {
     } on AuthException catch (e) {
       if (mounted) setState(() => error = e.message);
     } on SocketException {
-      if (mounted) setState(() => error = 'لا يمكن الوصول إلى خادم LUMIA عبر هذه الشبكة. افحص الإنترنت أو جرّب شبكة أخرى ثم أعد المحاولة.');
+      if (mounted) setState(() => error = 'لا يمكن الوصول إلى خادم ATHIR عبر هذه الشبكة. افحص الإنترنت أو جرّب شبكة أخرى ثم أعد المحاولة.');
     } on TimeoutException {
       if (mounted) setState(() => error = 'انتهت مهلة الاتصال بالخادم. تحقق من الشبكة ثم اضغط دخول مجدداً.');
     } catch (_) {
@@ -112,7 +112,7 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
     const pages = [RoomsPage(), GamesPage(), WalletPage(), ProfilePage()];
-    return Scaffold(appBar: AppBar(title: const Text('♛  L U M I A', style: TextStyle(letterSpacing: 3)),
+    return Scaffold(appBar: AppBar(title: const Text('♛  A T H I R', style: TextStyle(letterSpacing: 3)),
       actions: [IconButton(onPressed: () => Supabase.instance.client.auth.signOut(), icon: const Icon(Icons.logout))]),
       body: pages[tab], bottomNavigationBar: NavigationBar(selectedIndex: tab, onDestinationSelected: (v) => setState(() => tab = v),
       destinations: const [
@@ -156,7 +156,7 @@ class _RoomsPageState extends State<RoomsPage> {
     child: ListView(padding: const EdgeInsets.all(16), children: [
       Container(padding: const EdgeInsets.all(20), decoration: BoxDecoration(borderRadius: BorderRadius.circular(20),
         gradient: const LinearGradient(colors: [Color(0xFF30205C), Color(0xFF123A50)])),
-        child: const Text('مرحباً بك في لوميا\nاكتشف الغرف وتواصل مع المجتمع', style: TextStyle(fontSize: 20))),
+        child: const Text('مرحباً بك في أثير\nاكتشف الغرف وتواصل مع المجتمع', style: TextStyle(fontSize: 20))),
       const SizedBox(height: 16), Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
         const Text('الغرف الصوتية', style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold)),
         FilledButton.tonalIcon(onPressed: addRoom, icon: const Icon(Icons.add), label: const Text('غرفة'))]),
@@ -208,7 +208,7 @@ class ProfilePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
     const CircleAvatar(radius: 38, backgroundColor: panel, child: Icon(Icons.person, size: 42, color: cyan)),
-    const SizedBox(height: 12), const Text('حساب LUMIA', style: TextStyle(fontSize: 20)),
+    const SizedBox(height: 12), const Text('حساب أثير', style: TextStyle(fontSize: 20)),
     Text(Supabase.instance.client.auth.currentUser?.email ?? ''), const Text('الملف الشخصي قيد التطوير')
   ]));
 }
