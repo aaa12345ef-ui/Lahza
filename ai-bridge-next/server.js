@@ -130,7 +130,8 @@ app.post("/api/chat", async (req, res) => {
       return res.status(401).json({ error: "يجب تسجيل الدخول إلى أثير أولاً." });
     }
 
-    const verified = await fetch(supabaseUrl.replace(/\\/$/, "") + "/auth/v1/user", {
+    const normalizedSupabaseUrl = supabaseUrl.endsWith("/") ? supabaseUrl.slice(0, -1) : supabaseUrl;
+    const verified = await fetch(normalizedSupabaseUrl + "/auth/v1/user", {
       headers: { "apikey": supabaseKey, "Authorization": "Bearer " + accessToken },
       signal: AbortSignal.timeout(10000)
     });
