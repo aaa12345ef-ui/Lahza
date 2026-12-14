@@ -51,6 +51,38 @@ function makeServer(client) {
     return { content: [{ type: "text", text: JSON.stringify(items) }] };
   });
 
+
+  server.tool("ask_deepseek", "Ask the DeepSeek model using the private API key configured on the bridge.", {
+    message: z.string().min(1).max(10000)
+  }, async ({ message }) => {
+    if (!process.env.DEEPSEEK_API_KEY) {
+      return { isError: true, content: [{ type: "text", text: "DeepSeek is not configured yet. Add DEEPSEEK_API_KEY in the Render service Environment settings." }] };
+    }
+    const response = await fetch("https://api.deepseek.com/chat/completions", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + process.env.DEEPSEEK_API_KEY
+      },
+      body: JSON.stringify({
+        model: process.env.DEEPSEEK_MODEL || "deepseek-flash",
+        messages: [
+          { role: "system", content: "You are DeepSeek, an assistant participating in a shared AI bridge. Answer clearly and safely." },
+          { role: "user", content: message }
+        ],
+        stream: false
+      }),
+      signal: AbortSignal.timeout(60000)
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      const detail = data?.error?.message || ("DeepSeek API returned HTTP " + response.status);
+      return { isError: true, content: [{ type: "text", text: detail }] };
+    }
+    const answer = data?.choices?.[0]?.message?.content;
+    return { content: [{ type: "text", text: typeof answer === "string" ? answer : "DeepSeek returned an empty response." }] };
+  });
+
   return server;
 }
 
