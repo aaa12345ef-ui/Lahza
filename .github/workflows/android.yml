@@ -33,7 +33,7 @@ jobs:
               pos = s.find(">")
               if pos < 0:
                   raise SystemExit("Invalid AndroidManifest.xml")
-              tags = "".join(f'\\n    <uses-permission android:name="{x}"/>' for x in missing)
+              tags = "".join(f'\n    <uses-permission android:name="{x}"/>' for x in missing)
               s = s[:pos + 1] + tags + s[pos + 1:]
               p.write_text(s)
           print(p.read_text())
