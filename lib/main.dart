@@ -7,7 +7,8 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 const url = String.fromEnvironment('SUPABASE_URL');
 const key = String.fromEnvironment('SUPABASE_PUBLISHABLE_KEY');
-const bg = Color(0xFFF8F9FA), panel = Color(0xFFFFFFFF), purple = Color(0xFF6C5CE7), gold = Color(0xFFFDCB6E), ink = Color(0xFF2D3436), muted = Color(0xFF636E72);\nfinal ValueNotifier<ThemeMode> athirThemeMode = ValueNotifier(ThemeMode.light);
+const bg = Color(0xFFF8F9FA), panel = Color(0xFFFFFFFF), purple = Color(0xFF6C5CE7), gold = Color(0xFFFDCB6E), ink = Color(0xFF2D3436), muted = Color(0xFF636E72);
+final ValueNotifier<ThemeMode> athirThemeMode = ValueNotifier(ThemeMode.light);
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
