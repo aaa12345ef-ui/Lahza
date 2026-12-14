@@ -28,14 +28,16 @@ jobs:
               raise SystemExit("AndroidManifest.xml was not generated")
           s = p.read_text()
           permissions = ["android.permission.INTERNET", "android.permission.ACCESS_NETWORK_STATE"]
-          missing = [x for x in permissions if x not in s]
-          if missing:
-              pos = s.find(">")
-              if pos < 0:
+          for permission in permissions:
+              if permission in s:
+                  continue
+              start = s.find("<manifest")
+              end = s.find(">", start)
+              if start < 0 or end < 0:
                   raise SystemExit("Invalid AndroidManifest.xml")
-              tags = "".join(f'\n    <uses-permission android:name="{x}"/>' for x in missing)
-              s = s[:pos + 1] + tags + s[pos + 1:]
-              p.write_text(s)
+              tag = f'\n    <uses-permission android:name="{permission}"/>'
+              s = s[:end + 1] + tag + s[end + 1:]
+          p.write_text(s)
           print(p.read_text())
           PY
       - name: Install dependencies
