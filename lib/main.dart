@@ -73,6 +73,9 @@ class AuthGate extends StatelessWidget {
             body: Center(child: CircularProgressIndicator()),
           );
         }
+        if (snap.data?.event == AuthChangeEvent.passwordRecovery) {
+          return const PasswordRecoveryPage();
+        }
         final user = snap.data?.session?.user ?? auth.currentUser;
         return user != null ? const HomePage() : const LoginPage();
       },
@@ -176,6 +179,65 @@ class _LoginPageState extends State<LoginPage> {
         child: Text(signup ? 'لديك حساب؟ دخول' : 'إنشاء حساب جديد')),
     ]))))));
 }
+class PasswordRecoveryPage extends StatefulWidget {
+  const PasswordRecoveryPage({super.key});
+  @override
+  State<PasswordRecoveryPage> createState() => _PasswordRecoveryPageState();
+}
+class _PasswordRecoveryPageState extends State<PasswordRecoveryPage> {
+  final password = TextEditingController();
+  bool busy = false;
+  String? error;
+  Future<void> savePassword() async {
+    if (password.text.length < 8) {
+      setState(() => error = 'اجعل كلمة المرور 8 أحرف على الأقل.');
+      return;
+    }
+    setState(() { busy = true; error = null; });
+    try {
+      await Supabase.instance.client.auth.updateUser(
+        UserAttributes(password: password.text),
+      ).timeout(const Duration(seconds: 25));
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('تم تحديث كلمة المرور. يمكنك متابعة استخدام أثير.')),
+        );
+      }
+    } on AuthException catch (e) {
+      if (mounted) setState(() => error = e.message);
+    } on TimeoutException {
+      if (mounted) setState(() => error = 'انتهت مهلة الاتصال. حاول مجدداً.');
+    } catch (_) {
+      if (mounted) setState(() => error = 'تعذر تحديث كلمة المرور. حاول مجدداً.');
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+  @override
+  void dispose() { password.dispose(); super.dispose(); }
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    body: SafeArea(child: Center(child: SingleChildScrollView(
+      padding: const EdgeInsets.all(24),
+      child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 420),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          const Brand(), const SizedBox(height: 24),
+          const Text('تعيين كلمة مرور جديدة', style: TextStyle(fontSize: 22)),
+          const SizedBox(height: 14),
+          TextField(controller: password, obscureText: true,
+            decoration: const InputDecoration(labelText: 'كلمة المرور الجديدة')),
+          if (error != null) Padding(padding: const EdgeInsets.all(8),
+            child: Text(error!, style: const TextStyle(color: Colors.redAccent))),
+          const SizedBox(height: 14),
+          SizedBox(width: double.infinity, child: FilledButton(
+            onPressed: busy ? null : savePassword,
+            child: Text(busy ? 'جارٍ الحفظ...' : 'حفظ كلمة المرور'))),
+        ]),
+      ),
+    ))),
+  );
+}
+
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
   @override
