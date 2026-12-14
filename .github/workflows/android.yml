@@ -50,7 +50,7 @@ jobs:
           if "android:scheme=" + chr(34) + "com.athir.app" not in s:
               if marker not in s:
                   raise SystemExit("MainActivity activity tag not found")
-              s = s.replace(marker, intent_filter + "\\n            " + marker, 1)
+              s = s.replace(marker, intent_filter + "\n            " + marker, 1)
           p.write_text(s)
           print(p.read_text())
           PY
