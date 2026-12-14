@@ -1,10 +1,12 @@
 import express from "express";
+import cors from "cors";
 import { randomUUID, timingSafeEqual } from "node:crypto";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { z } from "zod";
 
 const app = express();
+app.use(cors());
 app.use(express.json({ limit: "256kb" }));
 
 const PORT = Number(process.env.PORT || 3000);
