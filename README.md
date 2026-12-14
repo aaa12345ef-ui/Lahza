@@ -1,28 +1,35 @@
-# LUMIA | لوميا
+# أثير | ATHIR
 
-Flutter starter for the LUMIA social app.
+تطبيق Flutter اجتماعي قيد التطوير. الاسم الحالي للمنتج هو **أثير (ATHIR)**.
 
-## Included
-- Supabase email sign-in and account creation
-- Dark purple/cyan LUMIA interface
-- Basic public room directory using `public.lumia_rooms`
-- Read-only wallet balance using `public.lumia_wallets`
+## الموجود حالياً في المستودع
+- تسجيل حساب ودخول عبر Supabase Auth.
+- شاشة رئيسية بتصميم عربي، مع الوضع الليلي.
+- عرض الغرف العامة وإنشاء غرفة في قاعدة Supabase.
+- عرض رصيد المحفظة للقراءة فقط.
+- صفحة مساعد ذكي منفصلة.
 
-## Not finished
-Live voice audio, gifts and coin transactions, clans, owner administration, messaging, and production security policies are not implemented or verified. This is not yet a production-ready app or a tested APK.
+## ما لم يكتمل بعد
+- لا توجد حالياً محادثة نصية جماعية فعلية داخل الغرف.
+- الصوت المباشر غير مربوط.
+- الألعاب، الهدايا، شحن وخصم العملات، ولوحة المالك لم تُنفذ أو تُختبر في نسخة المستودع الحالية.
+- لا يوجد APK مُختبر حتى نجاح سير البناء وتجربته على هاتف.
 
-## Configure locally
-```bash
-flutter pub get
-flutter run --dart-define=SUPABASE_URL=https://YOUR_PROJECT.supabase.co --dart-define=SUPABASE_PUBLISHABLE_KEY=YOUR_PUBLISHABLE_KEY
-```
+## إعداد Supabase
+أضف في GitHub → Settings → Secrets and variables → Actions:
+- `SUPABASE_URL`
+- `SUPABASE_PUBLISHABLE_KEY`
 
-Never put a Supabase service-role key in the mobile app.
+استخدم مفتاح Publishable/Anon فقط في تطبيق الهاتف. لا تضع Service Role Key داخل التطبيق أو في أسرار البناء الممررة إلى Dart.
 
-## Build APK through GitHub Actions
-1. In GitHub, open Settings → Secrets and variables → Actions.
-2. Add repository secrets named `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`.
-3. Open Actions → Build LUMIA Android APK → Run workflow.
-4. Download the generated `lumia-android-apk` artifact after the run succeeds.
+## بناء APK
+أضيف سير عمل GitHub Actions باسم **Build ATHIR Android APK**:
+1. افتح تبويب Actions.
+2. اختر Build ATHIR Android APK.
+3. شغّل Run workflow.
+4. عند نجاح البناء، نزّل Artifact باسم `athir-android-apk`.
 
-Configure and test Supabase Row Level Security and server-side authorization before using wallets or administrative actions. A successful upload does not mean an APK has already been built or tested.
+يتحقق سير العمل من وجود إعدادات Supabase، ثم ينشئ ملفات Android، ويحل الحزم، ويشغّل `flutter analyze`، ويبني APK Release. نجاح البناء وحده لا يعني أن ميزات الصوت والعملات والغرف مكتملة وظيفياً.
+
+## الأمان
+عمليات العملات وصلاحيات المالك يجب أن تتم على الخادم مع سياسات Supabase RLS؛ لا تمنح التطبيق صلاحية تعديل أرصدة المستخدمين مباشرة.
