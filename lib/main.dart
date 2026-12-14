@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'ai_chat_page.dart';
 
 const url = String.fromEnvironment('SUPABASE_URL');
 const key = String.fromEnvironment('SUPABASE_PUBLISHABLE_KEY');
@@ -124,7 +125,7 @@ class _HomePageState extends State<HomePage> {
   int tab = 0;
   @override
   Widget build(BuildContext context) {
-    const pages = [RoomsPage(), GamesPage(), WalletPage(), ProfilePage()];
+    const pages = [RoomsPage(), AiChatPage(), GamesPage(), WalletPage(), ProfilePage()];
     return Scaffold(appBar: AppBar(title: const Text('أثـيـر  •  ATHIR', style: TextStyle(letterSpacing: 1, fontWeight: FontWeight.bold)),
       actions: [
         IconButton(tooltip: 'تبديل الوضع الليلي', onPressed: () => athirThemeMode.value = athirThemeMode.value == ThemeMode.dark ? ThemeMode.light : ThemeMode.dark,
@@ -134,6 +135,7 @@ class _HomePageState extends State<HomePage> {
       body: pages[tab], bottomNavigationBar: NavigationBar(selectedIndex: tab, onDestinationSelected: (v) => setState(() => tab = v),
       destinations: const [
         NavigationDestination(icon: Icon(Icons.mic), label: 'الغرف'),
+        NavigationDestination(icon: Icon(Icons.auto_awesome), label: 'ChatGPT'),
         NavigationDestination(icon: Icon(Icons.sports_esports), label: 'الألعاب'),
         NavigationDestination(icon: Icon(Icons.account_balance_wallet), label: 'المحفظة'),
         NavigationDestination(icon: Icon(Icons.person), label: 'حسابي'),
