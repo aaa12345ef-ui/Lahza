@@ -81,8 +81,11 @@ class _LoginPageState extends State<LoginPage> {
     try {
       final a = Supabase.instance.client.auth;
       if (signup) {
-        await a.signUp(email: email.text.trim(), password: password.text)
-            .timeout(const Duration(seconds: 25));
+        await a.signUp(
+          email: email.text.trim(),
+          password: password.text,
+          emailRedirectTo: 'com.athir.app://login-callback/',
+        ).timeout(const Duration(seconds: 25));
       } else {
         await a.signInWithPassword(email: email.text.trim(), password: password.text)
             .timeout(const Duration(seconds: 25));
