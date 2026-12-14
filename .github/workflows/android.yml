@@ -37,6 +37,20 @@ jobs:
                   raise SystemExit("Invalid AndroidManifest.xml")
               tag = f'\n    <uses-permission android:name="{permission}"/>'
               s = s[:end + 1] + tag + s[end + 1:]
+          # Register ATHIR's email-confirmation deep link on MainActivity.
+          marker = "</activity>"
+          intent_filter = """
+                  <intent-filter>
+                      <action android:name="android.intent.action.VIEW" />
+                      <category android:name="android.intent.category.DEFAULT" />
+                      <category android:name="android.intent.category.BROWSABLE" />
+                      <data android:scheme="com.athir.app" android:host="login-callback" />
+                  </intent-filter>
+          """
+          if "android:scheme=" + chr(34) + "com.athir.app" not in s:
+              if marker not in s:
+                  raise SystemExit("MainActivity activity tag not found")
+              s = s.replace(marker, intent_filter + "\\n            " + marker, 1)
           p.write_text(s)
           print(p.read_text())
           PY
