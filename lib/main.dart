@@ -103,7 +103,7 @@ class _LoginPageState extends State<LoginPage> {
             .timeout(const Duration(seconds: 25));
       }
     } on AuthException catch (e) {
-      if (mounted) setState(() => error = e.message);
+      if (mounted) setState(() => error = friendlyAuthError(e.message));
     } on SocketException {
       if (mounted) setState(() => error = 'لا يمكن الوصول إلى خادم ATHIR عبر هذه الشبكة. افحص الإنترنت أو جرّب شبكة أخرى ثم أعد المحاولة.');
     } on TimeoutException {
@@ -112,6 +112,46 @@ class _LoginPageState extends State<LoginPage> {
       if (mounted) setState(() => error = 'تعذر الاتصال بالخادم. تحقق من الإنترنت ثم أعد المحاولة.');
     }
     finally { if (mounted) setState(() => busy = false); }
+  }
+  Future<void> resetPassword() async {
+    final address = email.text.trim();
+    if (address.isEmpty) {
+      setState(() => error = 'اكتب البريد الإلكتروني أولاً ثم اضغط نسيت كلمة المرور.');
+      return;
+    }
+    setState(() { busy = true; error = null; });
+    try {
+      await Supabase.instance.client.auth.resetPasswordForEmail(
+        address,
+        redirectTo: 'com.athir.app://login-callback/',
+      ).timeout(const Duration(seconds: 25));
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('إذا كان البريد مسجلاً، فستصلك رسالة استعادة. افحص الوارد والرسائل غير المرغوب فيها.')),
+        );
+      }
+    } on AuthException catch (e) {
+      if (mounted) setState(() => error = e.message);
+    } on TimeoutException {
+      if (mounted) setState(() => error = 'انتهت مهلة الطلب. تحقق من الاتصال ثم حاول مجدداً.');
+    } catch (_) {
+      if (mounted) setState(() => error = 'تعذر إرسال طلب الاستعادة. حاول لاحقاً.');
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+  String friendlyAuthError(String message) {
+    final m = message.toLowerCase();
+    if (m.contains('invalid login credentials')) {
+      return 'البريد الإلكتروني أو كلمة المرور غير صحيحة. تأكد من بيانات الحساب أو استخدم استعادة كلمة المرور.';
+    }
+    if (m.contains('email not confirmed')) {
+      return 'البريد الإلكتروني غير مؤكّد. افحص رسالة التأكيد.';
+    }
+    if (m.contains('too many requests')) {
+      return 'محاولات كثيرة. انتظر قليلاً ثم حاول مجدداً.';
+    }
+    return message;
   }
   @override
   void dispose() { email.dispose(); password.dispose(); super.dispose(); }
@@ -127,6 +167,11 @@ class _LoginPageState extends State<LoginPage> {
       if (error != null) Padding(padding: const EdgeInsets.all(8), child: Text(error!, style: const TextStyle(color: Colors.redAccent))),
       const SizedBox(height: 14),
       SizedBox(width: double.infinity, child: FilledButton(onPressed: busy ? null : submit, child: Text(busy ? 'انتظر...' : signup ? 'إنشاء الحساب' : 'دخول'))),
+      if (!signup)
+        TextButton(
+          onPressed: busy ? null : resetPassword,
+          child: const Text('نسيت كلمة المرور؟ استعادة عبر البريد'),
+        ),
       TextButton(onPressed: busy ? null : () => setState(() { signup = !signup; error = null; }),
         child: Text(signup ? 'لديك حساب؟ دخول' : 'إنشاء حساب جديد')),
     ]))))));
