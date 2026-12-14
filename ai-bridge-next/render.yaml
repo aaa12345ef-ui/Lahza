@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: ai-bridge-next
+    runtime: node
+    plan: free
+    region: singapore
+    rootDir: ai-bridge-next
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: BRIDGE_TOKEN
+        generateValue: true
