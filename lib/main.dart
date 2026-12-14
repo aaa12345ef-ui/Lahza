@@ -63,9 +63,21 @@ class SetupPage extends StatelessWidget {
 class AuthGate extends StatelessWidget {
   const AuthGate({super.key});
   @override
-  Widget build(BuildContext context) => StreamBuilder<AuthState>(
-    stream: Supabase.instance.client.auth.onAuthStateChange,
-    builder: (_, __) => Supabase.instance.client.auth.currentUser == null ? const LoginPage() : const HomePage());
+  Widget build(BuildContext context) {
+    final auth = Supabase.instance.client.auth;
+    return StreamBuilder<AuthState>(
+      stream: auth.onAuthStateChange,
+      builder: (context, snap) {
+        if (snap.connectionState == ConnectionState.waiting) {
+          return const Scaffold(
+            body: Center(child: CircularProgressIndicator()),
+          );
+        }
+        final user = snap.data?.session?.user ?? auth.currentUser;
+        return user != null ? const HomePage() : const LoginPage();
+      },
+    );
+  }
 }
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
