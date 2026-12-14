@@ -113,6 +113,83 @@ async function handleMcp(req, res, client) {
   }
 }
 
+
+const chatWindows = new Map();
+app.post("/api/chat", async (req, res) => {
+  try {
+    if (!process.env.OPENAI_API_KEY) {
+      return res.status(503).json({ error: "المساعد الذكي لم يُفعّل بعد. يلزم إعداد مفتاح OpenAI في إعدادات الخادم." });
+    }
+    const supabaseUrl = process.env.SUPABASE_URL;
+    const supabaseKey = process.env.SUPABASE_PUBLISHABLE_KEY;
+    const authHeader = req.headers.authorization || "";
+    const accessToken = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : "";
+    if (!supabaseUrl || !supabaseKey || !accessToken) {
+      return res.status(401).json({ error: "يجب تسجيل الدخول إلى أثير أولاً." });
+    }
+
+    const verified = await fetch(supabaseUrl.replace(/\\/$/, "") + "/auth/v1/user", {
+      headers: { "apikey": supabaseKey, "Authorization": "Bearer " + accessToken },
+      signal: AbortSignal.timeout(10000)
+    });
+    if (!verified.ok) return res.status(401).json({ error: "انتهت جلسة الدخول. سجّل الدخول مجدداً." });
+    const user = await verified.json();
+
+    const now = Date.now();
+    const windowInfo = chatWindows.get(user.id) || { start: now, count: 0 };
+    if (now - windowInfo.start > 60000) { windowInfo.start = now; windowInfo.count = 0; }
+    if (windowInfo.count >= 12) return res.status(429).json({ error: "وصلت إلى الحد المؤقت للرسائل. حاول بعد دقيقة." });
+    windowInfo.count += 1;
+    chatWindows.set(user.id, windowInfo);
+
+    const incoming = req.body?.messages;
+    if (!Array.isArray(incoming) || incoming.length < 1 || incoming.length > 20) {
+      return res.status(400).json({ error: "صيغة المحادثة غير صحيحة." });
+    }
+    const messagesForModel = incoming.map(item => {
+      if (!item || !["user", "assistant"].includes(item.role) || typeof item.content !== "string" || !item.content.trim() || item.content.length > 4000) {
+        throw new Error("Invalid message");
+      }
+      return { role: item.role, content: item.content.trim() };
+    });
+    if (messagesForModel[messagesForModel.length - 1].role !== "user") {
+      return res.status(400).json({ error: "يجب أن تنتهي الرسالة برسالة من المستخدم." });
+    }
+
+    const completion = await fetch("https://api.openai.com/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + process.env.OPENAI_API_KEY
+      },
+      body: JSON.stringify({
+        model: process.env.OPENAI_MODEL || "gpt-5.4-mini",
+        messages: [
+          { role: "system", content: "أنت مساعد ChatGPT داخل تطبيق أثير. أجب بوضوح وبأسلوب ودود، واستخدم العربية عندما يكتب المستخدم بالعربية. كن دقيقاً وآمناً ومناسباً لجميع الأعمار." },
+          ...messagesForModel
+        ],
+        max_completion_tokens: 900,
+        store: false
+      }),
+      signal: AbortSignal.timeout(60000)
+    });
+    const data = await completion.json().catch(() => ({}));
+    if (!completion.ok) {
+      console.error("OpenAI API error:", completion.status, data?.error?.message || "unknown");
+      return res.status(502).json({ error: "تعذر الحصول على رد من المساعد حالياً. حاول لاحقاً." });
+    }
+    const answer = data?.choices?.[0]?.message?.content;
+    if (typeof answer !== "string" || !answer.trim()) {
+      return res.status(502).json({ error: "وصل رد فارغ من المساعد. حاول مرة أخرى." });
+    }
+    return res.json({ answer: answer.trim() });
+  } catch (error) {
+    if (error.message === "Invalid message") return res.status(400).json({ error: "توجد رسالة غير صالحة." });
+    console.error("Chat route error:", error);
+    return res.status(500).json({ error: "حدث خطأ داخلي. حاول مرة أخرى." });
+  }
+});
+
 app.get("/", (_req, res) => res.json({
   name: "AI Bridge Next",
   status: "running",
