@@ -16,20 +16,22 @@ class _AthirGamesPageState extends State<AthirGamesPage> {
   ];
   int _index = 0, _score = 0;
   bool _finished = false, _answered = false;
+  int? _selected;
   void _answer(int choice) {
     if (_answered || _finished) return;
     setState(() {
       _answered = true;
+      _selected = choice;
       if (choice == _questions[_index]['correct']) _score++;
     });
   }
   void _next() {
     setState(() {
       if (_index == _questions.length - 1) { _finished = true; }
-      else { _index++; _answered = false; }
+      else { _index++; _answered = false; _selected = null; }
     });
   }
-  void _restart() => setState(() { _index = 0; _score = 0; _finished = false; _answered = false; });
+  void _restart() => setState(() { _index = 0; _score = 0; _finished = false; _answered = false; _selected = null; });
 
   @override
   Widget build(BuildContext context) {
@@ -54,10 +56,9 @@ class _AthirGamesPageState extends State<AthirGamesPage> {
       for (var i = 0; i < answers.length; i++)
         Padding(padding: const EdgeInsets.only(bottom: 10), child: OutlinedButton(
           onPressed: _answered ? null : () => _answer(i),
-          child: Padding(padding: const EdgeInsets.all(10), child: Text(answers[i])))),
+          child: Padding(padding: const EdgeInsets.all(10), child: Text(answers[i] + (_answered && i == _questions[_index]['correct'] ? ' ✓' : (_answered && i == _selected ? ' ✕' : '')))))),
       if (_answered) ...[
-        Text(_questions[_index]['correct'] == _questions[_index]['a'].toString() ? '' :
-          (_score > 0 ? 'أحسنت! تابع.' : 'واصل المحاولة!'),
+        Text(_selected == _questions[_index]['correct'] ? 'إجابة صحيحة!' : 'الإجابة الصحيحة: ${answers[_questions[_index]['correct'] as int]}',
           textAlign: TextAlign.center),
         const SizedBox(height: 12),
         FilledButton(onPressed: _next, child: Text(_index == _questions.length - 1 ? 'عرض النتيجة' : 'السؤال التالي')),
