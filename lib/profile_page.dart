@@ -20,9 +20,9 @@ class _AthirProfilePageState extends State<AthirProfilePage> {
 
   Future<void> _load() async {
     try {
-      final row = await _client.from('lumia_profiles')
+      final row = await _client.from('profiles')
           .select('display_name,bio')
-          .eq('user_id', _uid).maybeSingle();
+          .eq('id', _uid).maybeSingle();
       if (!mounted) return;
       _name.text = (row?['display_name'] ?? '').toString();
       _bio.text = (row?['bio'] ?? '').toString();
@@ -40,12 +40,12 @@ class _AthirProfilePageState extends State<AthirProfilePage> {
     }
     setState(() { _saving = true; _error = null; });
     try {
-      await _client.from('lumia_profiles').upsert({
-        'user_id': _uid,
+      await _client.from('profiles').upsert({
+        'id': _uid,
         'display_name': name,
         'bio': _bio.text.trim(),
         'updated_at': DateTime.now().toUtc().toIso8601String(),
-      }, onConflict: 'user_id');
+      }, onConflict: 'id');
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('تم حفظ الملف الشخصي.')));
     } catch (_) {
