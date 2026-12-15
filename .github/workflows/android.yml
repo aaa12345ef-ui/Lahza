@@ -18,7 +18,7 @@ jobs:
         with:
           channel: stable
       - name: Generate Android platform files
-        run: flutter create --platforms=android --org com.athir.app .
+        run: flutter create --platforms=android --org com.athir.social .
       - name: Ensure Android network permissions
         run: |
           python3 - <<'PY'
@@ -44,10 +44,10 @@ jobs:
                       <action android:name="android.intent.action.VIEW" />
                       <category android:name="android.intent.category.DEFAULT" />
                       <category android:name="android.intent.category.BROWSABLE" />
-                      <data android:scheme="com.athir.app" android:host="login-callback" />
+                      <data android:scheme="com.athir.social" android:host="login-callback" />
                   </intent-filter>
           """
-          if "android:scheme=" + chr(34) + "com.athir.app" not in s:
+          if "android:scheme=" + chr(34) + "com.athir.social" not in s:
               if marker not in s:
                   raise SystemExit("MainActivity activity tag not found")
               s = s.replace(marker, intent_filter + "\n            " + marker, 1)
