@@ -259,7 +259,7 @@ class _HomePageState extends State<HomePage> {
       ]),
       body: pages[tab], bottomNavigationBar: NavigationBar(selectedIndex: tab, onDestinationSelected: (v) => setState(() => tab = v),
       destinations: const [
-        NavigationDestination(icon: Icon(Icons.mic), label: 'الغرف'),
+        NavigationDestination(icon: Icon(Icons.forum_outlined), label: 'الغرف'),
         NavigationDestination(icon: Icon(Icons.auto_awesome), label: 'ChatGPT'),
         NavigationDestination(icon: Icon(Icons.sports_esports), label: 'الألعاب'),
         NavigationDestination(icon: Icon(Icons.account_balance_wallet), label: 'المحفظة'),
@@ -324,9 +324,9 @@ class _RoomsPageState extends State<RoomsPage> {
     child: ListView(padding: const EdgeInsets.all(16), children: [
       Container(padding: const EdgeInsets.all(20), decoration: BoxDecoration(borderRadius: BorderRadius.circular(20),
         gradient: const LinearGradient(colors: [Color(0xFF6C5CE7), Color(0xFF8D80F2)])),
-        child: const Text('مرحباً بك في أثير\nاكتشف الغرف وتواصل مع المجتمع', style: TextStyle(fontSize: 20, color: Colors.white, fontWeight: FontWeight.bold))),
+        child: const Text('مرحباً بك في أثير\nاكتشف الغرف وتواصل مع المجتمع بالدردشة النصية', style: TextStyle(fontSize: 20, color: Colors.white, fontWeight: FontWeight.bold))),
       const SizedBox(height: 16), Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-        const Text('الغرف الصوتية', style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold)),
+        const Text('غرف المجتمع', style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold)),
         FilledButton.tonalIcon(onPressed: addRoom, icon: const Icon(Icons.add), label: const Text('غرفة'))]),
       FutureBuilder<List<Map<String, dynamic>>>(future: rooms, builder: (_, s) {
         if (s.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator());
@@ -340,7 +340,7 @@ class _RoomsPageState extends State<RoomsPage> {
               child: ListTile(
                 leading: const Icon(Icons.graphic_eq, color: purple),
                 title: Text((r['name'] ?? 'غرفة').toString()),
-                subtitle: Text('المستوى ${r["level"] ?? 1} • دردشة الغرفة'),
+                subtitle: Text('المستوى ${r["level"] ?? 1} • دردشة نصية'),
                 trailing: const Icon(Icons.arrow_forward_ios, size: 16),
                 onTap: () => enterRoom(r),
               ),
