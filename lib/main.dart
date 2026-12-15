@@ -350,23 +350,115 @@ class _RoomsPageState extends State<RoomsPage> {
       }),
     ]));
   }
-class WalletPage extends StatelessWidget {
+class WalletPage extends StatefulWidget {
   const WalletPage({super.key});
-  Future<int> getBalance() async {
-    final uid = Supabase.instance.client.auth.currentUser!.id;
-    final row = await Supabase.instance.client.from('lumia_wallets').select('balance').eq('user_id', uid).maybeSingle();
-    return (row?['balance'] as num?)?.toInt() ?? 0;
-  }
   @override
-  Widget build(BuildContext context) => FutureBuilder<int>(future: getBalance(), builder: (_, s) => Center(child: Container(
-    margin: const EdgeInsets.all(24), padding: const EdgeInsets.all(28),
-    decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(22), border: Border.all(color: gold)),
-    child: Column(mainAxisSize: MainAxisSize.min, children: [
-      const Icon(Icons.account_balance_wallet, size: 48, color: purple), const SizedBox(height: 12),
-      const Text('رصيد العملات', style: TextStyle(fontSize: 20)),
-      Text(s.hasError ? 'غير متاح' : s.hasData ? s.data.toString() : '...', style: const TextStyle(fontSize: 32, fontWeight: FontWeight.bold)),
-      const Text('عرض الرصيد فقط. عمليات العملات تحتاج حماية على الخادم.', textAlign: TextAlign.center)
-    ]))));
+  State<WalletPage> createState() => _WalletPageState();
+}
+
+class _WalletPageState extends State<WalletPage> {
+  late Future<Map<String, dynamic>> _data;
+  final _client = Supabase.instance.client;
+  String get _uid => _client.auth.currentUser!.id;
+
+  @override
+  void initState() {
+    super.initState();
+    _data = _load();
+  }
+
+  Future<Map<String, dynamic>> _load() async {
+    final results = await Future.wait([
+      _client.from('lumia_wallets').select('balance').eq('user_id', _uid).maybeSingle(),
+      _client.from('lumia_gifts').select('code,name,coin_cost').eq('is_active', true).order('coin_cost'),
+      _client.from('lumia_coin_ledger').select('delta,reason,created_at').eq('user_id', _uid).order('created_at', ascending: false).limit(10),
+    ]);
+    return {
+      'balance': (results[0] as Map<String, dynamic>?)?['balance'] ?? 0,
+      'gifts': List<Map<String, dynamic>>.from(results[1] as List),
+      'ledger': List<Map<String, dynamic>>.from(results[2] as List),
+    };
+  }
+
+  Future<void> _refresh() async {
+    final next = _load();
+    setState(() => _data = next);
+    await next;
+  }
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<Map<String, dynamic>>(
+    future: _data,
+    builder: (context, snapshot) {
+      if (snapshot.connectionState == ConnectionState.waiting) {
+        return const Center(child: CircularProgressIndicator());
+      }
+      if (snapshot.hasError) {
+        return Center(child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            const Icon(Icons.cloud_off, size: 42),
+            const SizedBox(height: 10),
+            const Text('تعذر تحميل المحفظة. تحقق من صلاحيات الجداول والاتصال.', textAlign: TextAlign.center),
+            TextButton(onPressed: _refresh, child: const Text('إعادة المحاولة')),
+          ]),
+        ));
+      }
+      final data = snapshot.data!;
+      final gifts = data['gifts'] as List<Map<String, dynamic>>;
+      final ledger = data['ledger'] as List<Map<String, dynamic>>;
+      return RefreshIndicator(
+        onRefresh: _refresh,
+        child: ListView(padding: const EdgeInsets.all(18), children: [
+          Container(
+            padding: const EdgeInsets.all(24),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(22),
+              gradient: const LinearGradient(colors: [Color(0xFF6C5CE7), Color(0xFF8D80F2)]),
+            ),
+            child: Column(children: [
+              const Icon(Icons.account_balance_wallet, size: 42, color: Colors.white),
+              const SizedBox(height: 8),
+              const Text('رصيد العملات الترفيهية', style: TextStyle(color: Colors.white, fontSize: 18)),
+              Text('${data['balance']}', style: const TextStyle(color: Colors.white, fontSize: 34, fontWeight: FontWeight.bold)),
+              const Text('عملات افتراضية داخل أثير فقط', style: TextStyle(color: Colors.white70)),
+            ]),
+          ),
+          const SizedBox(height: 22),
+          const Text('الهدايا المتاحة', style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold)),
+          if (gifts.isEmpty)
+            const Notice(text: 'لا توجد هدايا مفعّلة حالياً.')
+          else
+            ...gifts.map((gift) => Card(child: ListTile(
+              leading: const CircleAvatar(child: Icon(Icons.card_giftcard)),
+              title: Text((gift['name'] ?? 'هدية').toString()),
+              subtitle: Text('السعر الافتراضي: ${gift['coin_cost']} عملة'),
+              trailing: const Icon(Icons.lock_outline),
+            ))),
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 8),
+            child: Text('عرض فقط حالياً؛ إرسال الهدايا وتغيير الأرصدة غير مفعّلين حتى تكتمل حماية العمليات على الخادم.',
+              textAlign: TextAlign.center, style: TextStyle(fontSize: 12)),
+          ),
+          const SizedBox(height: 12),
+          const Text('آخر حركات الرصيد', style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold)),
+          if (ledger.isEmpty)
+            const Notice(text: 'لا توجد حركات مسجلة.')
+          else
+            ...ledger.map((entry) {
+              final delta = (entry['delta'] as num?)?.toInt() ?? 0;
+              return Card(child: ListTile(
+                leading: Icon(delta >= 0 ? Icons.add_circle_outline : Icons.remove_circle_outline,
+                  color: delta >= 0 ? Colors.green : Colors.orange),
+                title: Text((entry['reason'] ?? 'حركة رصيد').toString()),
+                trailing: Text('${delta > 0 ? '+' : ''}$delta'),
+                subtitle: Text((entry['created_at'] ?? '').toString()),
+              ));
+            }),
+        ]),
+      );
+    },
+  );
 }
 class GamesPage extends StatelessWidget {
   const GamesPage({super.key});
