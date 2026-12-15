@@ -102,7 +102,7 @@ class _LoginPageState extends State<LoginPage> {
         await a.signUp(
           email: email.text.trim(),
           password: password.text,
-          emailRedirectTo: 'com.athir.app://login-callback/',
+          emailRedirectTo: 'com.athir.social://login-callback/',
         ).timeout(const Duration(seconds: 25));
       } else {
         await a.signInWithPassword(email: email.text.trim(), password: password.text)
@@ -129,7 +129,7 @@ class _LoginPageState extends State<LoginPage> {
     try {
       await Supabase.instance.client.auth.resetPasswordForEmail(
         address,
-        redirectTo: 'com.athir.app://login-callback/',
+        redirectTo: 'com.athir.social://login-callback/',
       ).timeout(const Duration(seconds: 25));
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
