@@ -6,6 +6,8 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'ai_chat_page.dart';
 import 'room_chat_page.dart';
+import 'profile_page.dart';
+import 'games_page.dart';
 
 const url = String.fromEnvironment('SUPABASE_URL');
 const key = String.fromEnvironment('SUPABASE_PUBLISHABLE_KEY');
@@ -248,7 +250,7 @@ class _HomePageState extends State<HomePage> {
   int tab = 0;
   @override
   Widget build(BuildContext context) {
-    const pages = [RoomsPage(), AiChatPage(), GamesPage(), WalletPage(), ProfilePage()];
+    const pages = [RoomsPage(), AiChatPage(), AthirGamesPage(), WalletPage(), AthirProfilePage()];
     return Scaffold(appBar: AppBar(title: const Text('أثـيـر  •  ATHIR', style: TextStyle(letterSpacing: 1, fontWeight: FontWeight.bold)),
       actions: [
         IconButton(tooltip: 'تبديل الوضع الليلي', onPressed: () => athirThemeMode.value = athirThemeMode.value == ThemeMode.dark ? ThemeMode.light : ThemeMode.dark,
