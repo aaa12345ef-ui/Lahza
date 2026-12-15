@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'ai_chat_page.dart';
+import 'room_chat_page.dart';
 
 const url = String.fromEnvironment('SUPABASE_URL');
 const key = String.fromEnvironment('SUPABASE_PUBLISHABLE_KEY');
@@ -286,11 +287,35 @@ class _RoomsPageState extends State<RoomsPage> {
         FilledButton(onPressed: () => Navigator.pop(d, true), child: const Text('إنشاء'))]));
     if (ok != true || c.text.trim().isEmpty) return;
     try {
-      await Supabase.instance.client.from('lumia_rooms').insert({
-        'owner_id': Supabase.instance.client.auth.currentUser!.id, 'name': c.text.trim(),
-        'description': '', 'is_public': true, 'level': 1, 'progress_coins': 0});
-      if (mounted) setState(() => rooms = load());
+      final client = Supabase.instance.client;
+      final room = await client.from('lumia_rooms').insert({
+        'owner_id': client.auth.currentUser!.id, 'name': c.text.trim(),
+        'description': '', 'is_public': true, 'level': 1, 'progress_coins': 0})
+        .select('id,name').single();
+      await client.from('lumia_room_members').insert({
+        'room_id': room['id'], 'user_id': client.auth.currentUser!.id, 'member_role': 'owner'});
+      if (mounted) {
+        setState(() => rooms = load());
+        Navigator.push(context, MaterialPageRoute(builder: (_) => RoomChatPage(
+          roomId: room['id'].toString(), roomName: room['name'].toString())));
+      }
     } catch (e) { if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('تعذر الإنشاء: ' + e.toString()))); }
+  }
+  Future<void> enterRoom(Map<String, dynamic> room) async {
+    final client = Supabase.instance.client;
+    final uid = client.auth.currentUser!.id;
+    try {
+      final existing = await client.from('lumia_room_members').select('user_id')
+        .eq('room_id', room['id']).eq('user_id', uid).maybeSingle();
+      if (existing == null) {
+        await client.from('lumia_room_members').insert({'room_id': room['id'], 'user_id': uid, 'member_role': 'member'});
+      }
+      if (!mounted) return;
+      Navigator.push(context, MaterialPageRoute(builder: (_) => RoomChatPage(
+        roomId: room['id'].toString(), roomName: room['name'].toString())));
+    } catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تعذر دخول الغرفة. حاول مجدداً.')));
+    }
   }
   @override
   Widget build(BuildContext context) => RefreshIndicator(onRefresh: () async => setState(() => rooms = load()),
@@ -313,7 +338,9 @@ class _RoomsPageState extends State<RoomsPage> {
               child: ListTile(
                 leading: const Icon(Icons.graphic_eq, color: purple),
                 title: Text((r['name'] ?? 'غرفة').toString()),
-                subtitle: Text('المستوى ${r["level"] ?? 1} • الصوت المباشر غير مفعّل بعد'),
+                subtitle: Text('المستوى ${r["level"] ?? 1} • دردشة الغرفة'),
+                trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+                onTap: () => enterRoom(r),
               ),
             );
           }).toList(),
